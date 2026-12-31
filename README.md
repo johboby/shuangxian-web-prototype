@@ -3,7 +3,7 @@
 > 「屏外」双线 MVP 原型：面向弱势场景的非视觉辅助方案，两条产品路线并行的可交互原型，无需安装、浏览器直接体验。
 
 **在线阅读**：[GitHub](https://github.com/johboby/shuangxian-web-prototype) ｜ [Gitee](https://gitee.com/deepcy/shuangxian-web-prototype) ｜ [GitCode](https://gitcode.com/a313136031/shuangxian-web-prototype)
-**详细文档**：[docs/index.md](docs/index.md) ｜ [Wiki](https://github.com/johboby/shuangxian-web-prototype/wiki)
+**详细文档**：[docs/index.md](docs/index.md)
 
 ## 项目简介
 
