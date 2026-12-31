@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>屏外 · 弱势场景非视觉辅助｜机会9 双线 MVP 原型</title>
+<style>
+:root{
+  --bg:#f4f7fa; --card:#ffffff; --ink:#16243a; --ink2:#53657e; --ink3:#8b9bb0;
+  --line:#e2e9f1; --primary:#0f6b7a; --primary2:#0d8a8f; --accent:#12a594;
+  --warn:#d98136; --danger:#cf4b4b; --ok:#1b8f6a; --soft:#eaf4f5;
+  --shadow:0 1px 2px rgba(20,40,70,.04),0 6px 18px rgba(20,40,70,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--primary)}
+.wrap{max-width:1560px;margin:0 auto;padding:0 24px 60px}
+header.top{background:linear-gradient(100deg,#0d4e5c,#0f6b7a 55%,#12908c);color:#fff;padding:22px 0 18px}
+header.top .wrap{padding-bottom:0}
+.brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.16);display:grid;place-items:center;font-weight:700;font-size:18px;letter-spacing:1px}
+.brand h1{margin:0;font-size:19px;font-weight:650;letter-spacing:.3px}
+.brand p{margin:2px 0 0;color:rgba(255,255,255,.78);font-size:12.5px}
+.hdr-tags{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.hdr-tags span{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.2);padding:5px 10px;border-radius:20px;font-size:12px}
+nav.tabs{display:flex;gap:6px;margin-top:20px;border-bottom:1px solid var(--line);background:#fff;padding:0 24px;border-radius:12px 12px 0 0;max-width:1560px;margin-left:auto;margin-right:auto}
+nav.tabs button{background:none;border:0;padding:15px 20px;font-weight:600;color:var(--ink2);border-bottom:3px solid transparent;margin-bottom:-1px}
+nav.tabs button.on{color:var(--primary);border-bottom-color:var(--primary)}
+nav.tabs button small{display:block;font-weight:400;font-size:11.5px;color:var(--ink3)}
+main{padding-top:22px}
+.line{display:none}
+.line.on{display:block}
+.grid3{display:grid;grid-template-columns:1.05fr .95fr 1.15fr;gap:16px;align-items:start}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media(max-width:1280px){.grid3{grid-template-columns:1fr 1fr}.grid3>*:last-child{grid-column:1/-1}}
+@media(max-width:900px){.grid3,.grid2{grid-template-columns:1fr}.grid3>*:last-child{grid-column:auto}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
+.card+.card{margin-top:16px}
+.ch{display:flex;align-items:center;gap:9px;padding:13px 16px;border-bottom:1px solid var(--line);background:#fbfdfe}
+.ch h2{margin:0;font-size:14px;font-weight:650;letter-spacing:.2px;white-space:nowrap}
+.ch .sub{font-size:11.5px;color:var(--ink3);font-weight:400}
+.ch .right{margin-left:auto;display:flex;gap:7px;align-items:center}
+.cb{padding:15px 16px}
+.hint{font-size:12px;color:var(--ink3);line-height:1.6}
+.btn{border:1px solid var(--line);background:#fff;padding:7px 12px;border-radius:7px;font-size:12.5px;font-weight:550;transition:.15s}
+.btn:hover{border-color:var(--primary);color:var(--primary)}
+.btn.pri{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.pri:hover{background:#095b68;color:#fff}
+.btn.acc{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.acc:hover{background:#0d8c80;color:#fff}
+.btn.gh{background:transparent;border-color:transparent;color:var(--primary);padding:4px 6px}
+.btn.warn{color:var(--warn);border-color:#f0d8bd}
+.btn.sm{padding:4px 9px;font-size:11.5px}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.tag{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;line-height:1.7;white-space:nowrap}
+.t-gray{background:#eef2f7;color:#5c6f87}
+.t-blue{background:#e6f2f4;color:#0f6b7a}
+.t-green{background:#e4f5ec;color:#167a58}
+.t-orange{background:#fdf0e2;color:#b86a22}
+.t-red{background:#fbe9e9;color:#bb3b3b}
+.field-label{font-size:11.5px;color:var(--ink3);font-weight:600;letter-spacing:.4px;margin:0 0 7px}
+select,input[type=text],textarea{width:100%;border:1px solid var(--line);background:#fff;border-radius:7px;padding:8px 10px;outline:none;font-size:13px}
+select:focus,input:focus,textarea:focus{border-color:var(--primary2);box-shadow:0 0 0 3px rgba(15,107,122,.09)}
+textarea{resize:vertical;min-height:56px}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.row>*{flex:0 0 auto}
+.grow{flex:1 1 auto!important}
+.divider{height:1px;background:var(--line);margin:14px 0}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kpi .k{border:1px solid var(--line);border-radius:9px;padding:11px 12px;background:#fcfdfe}
+.kpi .k .l{font-size:11px;color:var(--ink3)}
+.kpi .k .v{font-size:22px;font-weight:700;letter-spacing:-.5px;margin-top:3px;font-variant-numeric:tabular-nums}
+.kpi .k .d{font-size:11px;color:var(--ink3);margin-top:2px}
+.bar{height:7px;background:#eef2f7;border-radius:6px;overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:6px;background:var(--primary2);transition:width .3s}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:8px 9px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--ink3);font-weight:600;font-size:11.5px;background:#fafcfd}
+tr:last-child td{border-bottom:0}
+.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px}
+.empty{padding:26px 10px;text-align:center;color:var(--ink3);font-size:12.5px}
+.scroll{max-height:340px;overflow:auto}
+.scroll::-webkit-scrollbar,.asrbox::-webkit-scrollbar{width:7px}
+.scroll::-webkit-scrollbar-thumb,.asrbox::-webkit-scrollbar-thumb{background:#cdd8e4;border-radius:6px}
+/* A 线 */
+.sample-item{border:1px solid var(--line);border-radius:9px;padding:10px 11px;margin-bottom:8px;cursor:pointer;transition:.15s;background:#fff}
+.sample-item:hover{border-color:#a9cfd3}
+.sample-item.on{border-color:var(--primary2);background:var(--soft);box-shadow:inset 3px 0 0 var(--primary2)}
+.sample-item .t{display:flex;gap:7px;align-items:center;font-weight:600;font-size:12.5px}
+.sample-item .s{font-size:11.5px;color:var(--ink3);margin-top:4px;line-height:1.5}
+.asrbox{background:#0f2233;color:#dbe9f2;border-radius:9px;padding:13px 14px;min-height:118px;max-height:210px;overflow:auto;font-size:13px;line-height:2}
+.asrbox .seg{padding:1px 3px;border-radius:3px}
+.asrbox .lang{font-size:10px;color:#7fb6c4;border:1px solid #2c5263;border-radius:4px;padding:1px 4px;margin-right:3px;vertical-align:1px}
+.asrbox .seg.bad{background:rgba(224,122,63,.16);border-bottom:1px dashed #e07a3f}
+.asrbox .cur{color:#5fe0c0}
+.term{padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:7px;background:#fcfdfe}
+.term .h{display:flex;gap:7px;align-items:center}
+.term .std{font-weight:650;font-size:12.5px}
+.term .al{font-size:11.5px;color:var(--ink3);margin-top:3px;word-break:break-all}
+.fcard{border:1px solid var(--line);border-radius:9px;padding:11px 12px;margin-bottom:10px;background:#fff;transition:.2s}
+.fcard.done{border-color:#bfe4d3;background:#f7fcf9}
+.fcard.skip{border-color:#f0d8bd;background:#fffaf3}
+.fcard .top{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.fcard .top b{font-size:12.5px}
+.fcard .cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.fcard .cmp div{background:#f7f9fc;border-radius:6px;padding:6px 8px;font-size:11.5px}
+.fcard .cmp .lab{color:var(--ink3);font-size:10.5px;display:block}
+.fcard .cmp .val{font-size:12.5px;font-weight:600;word-break:break-all}
+.conf{height:5px;background:#eef2f7;border-radius:5px;overflow:hidden;margin:5px 0 9px}
+.conf>i{display:block;height:100%}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.compare .col{background:#fafcfd;border:1px solid var(--line);border-radius:9px;padding:11px}
+.bigcmp{display:flex;gap:4px;align-items:flex-end;height:74px;margin-top:9px}
+.bigcmp .b{flex:1;border-radius:5px 5px 0 0;position:relative;min-height:4px}
+.bigcmp .b span{position:absolute;top:-18px;left:0;right:0;text-align:center;font-size:11px;font-weight:650}
+/* B 线 */
+.alert{border:1px solid var(--line);border-left:3px solid var(--ink3);border-radius:8px;padding:9px 11px;margin-bottom:8px;background:#fff}
+.alert.lv-高{border-left-color:var(--danger)}
+.alert.lv-中{border-left-color:var(--warn)}
+.alert.lv-低{border-left-color:var(--primary2)}
+.alert.esc{border-left-color:#8e44ad;background:#fbf7fd}
+.alert .h{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.alert .h b{font-size:12.5px}
+.alert .desc{font-size:11.5px;color:var(--ink2);margin:5px 0 6px}
+.alert .meta{font-size:11px;color:var(--ink3);display:flex;gap:10px;flex-wrap:wrap}
+.task{border:1px solid var(--line);border-radius:9px;padding:12px;margin-bottom:10px;background:#fff}
+.task.done{border-color:#bfe4d3;background:#f8fcf9}
+.task .h{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.task .h b{font-size:12.5px}
+.task .sla{font-size:11px;color:var(--ink3)}
+.task .acts{margin:9px 0}
+.act{display:flex;gap:8px;align-items:flex-start;padding:5px 0;font-size:12.5px;cursor:pointer}
+.act input{width:15px;height:15px;flex:0 0 auto;margin-top:3px;accent-color:var(--accent)}
+.act.done span{text-decoration:line-through;color:var(--ink3)}
+.log{font-size:12px;max-height:230px;overflow:auto}
+.log .li{display:flex;gap:9px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.log .li:last-child{border:0}
+.log .tm{color:var(--ink3);font-variant-numeric:tabular-nums;flex:0 0 46px}
+.log .who{flex:0 0 76px;color:var(--primary);font-weight:600}
+.metrics .m{margin-bottom:12px}
+.metrics .m .l{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px}
+.metrics .m .l b{font-variant-numeric:tabular-nums}
+.dual{display:flex;gap:6px;align-items:center}
+.dual .bar{flex:1}
+.dual .n{font-size:11px;color:var(--ink3);flex:0 0 62px;text-align:right}
+.handover{border:1px dashed #b9cbd9;border-radius:9px;padding:11px;margin-bottom:9px;background:#fafcfe}
+.handover .h{font-size:12.5px;font-weight:650;margin-bottom:5px}
+.handover .b{font-size:11.5px;color:var(--ink2)}
+.notice{background:#fff8ec;border:1px solid #f2ddba;border-radius:8px;padding:9px 11px;font-size:12px;color:#8a622c;margin-bottom:12px}
+.foot{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);font-size:11.5px;color:var(--ink3);line-height:1.8}
+details.spec{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:0 14px}
+details.spec summary{cursor:pointer;padding:12px 0;font-weight:600;font-size:13px}
+details.spec .in{padding:0 0 14px;font-size:12.5px;color:var(--ink2);line-height:1.85}
+details.spec .in b{color:var(--ink)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#16243a;color:#fff;padding:10px 18px;border-radius:8px;font-size:12.5px;opacity:0;pointer-events:none;transition:.25s;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo">屏</div>
+      <div>
+        <h1>屏外 · 弱势场景的非视觉辅助流程工具</h1>
+        <p>机会 9｜双线 MVP 原型　·　不追求全句准确率，也不做陪伴对话；只解决「可靠性」与「流程接入」</p>
+      </div>
+      <div class="hdr-tags">
+        <span>A 线 · 方言可纠错转写</span>
+        <span>B 线 · 照护交接 escalation</span>
+        <span id="clockTag">模拟时钟 08:00 · 白班</span>
+      </div>
+    </div>
+  </div>
+</header>
+<nav class="tabs" id="tabs">
+  <button data-line="A" class="on">A｜方言窗口记录<small>术语约束 + 人工确认关键字段</small></button>
+  <button data-line="B">B｜照护交接闭环<small>多源告警 → 谁在何时做什么 → 留痕</small></button>
+</nav>
+<div class="wrap">
+<main>
+<!-- ============ A 线 ============ -->
+<section class="line on" id="lineA">
+  <div class="grid3">
+    <div>
+      <div class="card">
+        <div class="ch"><h2>① 窗口语境样本</h2><span class="sub">低资源方言 / 混杂语境</span>
+          <div class="right"><span class="tag t-gray" id="aSampleCount">5 条</span></div></div>
+        <div class="cb" id="sampleList"></div>
+      </div>
+      <div class="card">
+        <div class="ch"><h2>② 模拟 ASR 转写输出</h2><span class="sub">流式回放 · 语种串台标记</span>
+          <div class="right"><button class="btn pri sm" data-action="a-transcribe">▶ 开始转写</button></div></div>
+        <div class="cb">
+          <div class="asrbox" id="asrBox"><span class="hint" style="color:#7d9aa8">点击「开始转写」回放模拟 ASR 结果…</span></div>
+          <div class="divider"></div>
+          <div class="row" style="font-size:11.5px;color:var(--ink3)">
+            <span id="aBaseline">全句准确率基线 —</span>
+            <span id="aSwitch">—</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="ch"><h2>③ 术语约束表</h2><span class="sub">少量术语表，可编辑</span>
+          <div class="right"><button class="btn sm" data-action="a-toggle-term">+ 新增术语</button></div></div>
+        <div class="cb">
+          <div class="hint" style="margin-bottom:10px">约束只作用于 <b>人名 / 金额 / 地址 / 用药</b> 四类关键字段。命中别名即以标准值回填，不改写全句。</div>
+          <div id="termForm" style="display:none;background:#f7fbfc;border:1px dashed #b9d5d9;border-radius:8px;padding:10px;margin-bottom:10px">
+            <div class="field-label">字段类型</div>
+            <select id="tfType"><option value="name">人名</option><option value="amount">金额</option><option value="addr">地址</option><option value="med">用药</option></select>
+            <div class="field-label" style="margin-top:8px">标准值</div><input type="text" id="tfStd" placeholder="如：二甲双胍 0.5g">
+            <div class="field-label" style="margin-top:8px">别名 / 方言音译（英文逗号分隔）</div><input type="text" id="tfAliases" placeholder="如：麦特福明,metformin,双胍">
+            <div class="row" style="margin-top:10px"><button class="btn pri sm" data-action="a-add-term">保存术语</button><button class="btn sm" data-action="a-toggle-term">取消</button></div>
+          </div>
+          <div class="scroll" id="termList"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><h2>本轮对比</h2><span class="sub">关键字段 ≠ 全句</span></div>
+        <div class="cb">
+          <div class="compare">
+            <div class="col"><div class="field-label">ASR 原始关键字段准确率</div><div class="v" id="aRawAcc" style="font-size:24px;font-weight:700">—</div><div class="hint">全句准确率见左侧基线</div></div>
+            <div class="col"><div class="field-label">术语约束 + 人工确认后</div><div class="v" id="aFinAcc" style="font-size:24px;font-weight:700;color:var(--ok)">—</div><div class="hint">仅统计 4 个关键字段</div></div>
+          </div>
+          <div class="bigcmp" id="aBigCmp"></div>
+          <div class="divider"></div>
+          <div class="kpi" style="grid-template-columns:repeat(3,1fr)">
+            <div class="k"><div class="l">平均纠错耗时</div><div class="v" id="aTime">—</div><div class="d">秒 / 字段</div></div>
+            <div class="k"><div class="l">术语命中</div><div class="v" id="aHit">—</div><div class="d">条</div></div>
+            <div class="k"><div class="l">串台检测</div><div class="v" id="aSw">—</div><div class="d">处</div></div>
+          </div>
+          <div class="row" style="margin-top:12px"><button class="btn pri" data-action="a-save">保存本轮验证结果</button><button class="btn" data-action="export">导出 JSON</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="ch"><h2>④ 关键字段人工确认</h2><span class="sub">窗口人员点一次即留痕</span>
+          <div class="right"><span class="tag t-blue" id="aProgress">0 / 4 已处理</span></div></div>
+        <div class="cb" id="fieldList"></div>
+      </div>
+      <div class="card">
+        <div class="ch"><h2>验证轮次记录</h2><span class="sub">最小验证：关键字段准确率 + 纠错耗时</span></div>
+        <div class="cb"><div id="roundList" class="scroll"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ B 线 ============ -->
+<section class="line" id="lineB">
+  <div class="grid3">
+    <div>
+      <div class="card">
+        <div class="ch"><h2>① 多源信号 → 告警池</h2><span class="sub">毫米波 / 尿垫 / 离床 / 心率</span>
+          <div class="right"><button class="btn pri sm" data-action="b-inject">+ 注入告警</button></div></div>
+        <div class="cb">
+          <div class="notice">工具的职责不是「再做个助手」，而是把多源信号转成 <b>谁在何时该做什么</b>，并留下可执行、可审计的交接记录。</div>
+          <div class="row" style="margin-bottom:11px">
+            <button class="btn sm" data-action="b-advance">⏩ 推进 10 分钟（演示超时 escalation）</button>
+            <span class="hint" id="bPoolStat">待分派 0 · 超时未闭环 0</span>
+          </div>
+          <div id="alertList" class="scroll" style="max-height:520px"></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="ch"><h2>② 交接单 / 处置任务</h2><span class="sub">规则引擎自动生成 · 动作逐项留痕</span></div>
+        <div class="cb" id="taskList"></div>
+      </div>
+      <div class="card">
+        <div class="ch"><h2>③ 交接班执行</h2><span class="sub">未闭环事项强制带入下一班</span></div>
+        <div class="cb">
+          <div class="grid2" style="gap:9px;margin-bottom:10px">
+            <div><div class="field-label">交班人</div><select id="hoFrom"></select></div>
+            <div><div class="field-label">接班人</div><select id="hoTo"></select></div>
+          </div>
+          <button class="btn acc" data-action="b-handover">执行交接班并生成交接快照</button>
+          <div id="hoList" style="margin-top:12px"></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="ch"><h2>④ 闭环指标看板</h2><span class="sub">对照「接入工具前」历史基线</span>
+          <div class="right"><span class="tag t-orange">基线：口头交接 + 微信群</span></div></div>
+        <div class="cb metrics" id="metricBox"></div>
+      </div>
+      <div class="card">
+        <div class="ch"><h2>⑤ 全流程留痕</h2><span class="sub">谁 · 何时 · 做了什么</span></div>
+        <div class="cb"><div class="log" id="logList"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<details class="spec">
+  <summary>验证口径与不成立条件（点击展开）</summary>
+  <div class="in">
+    <p><b>A 线 · 最小验证：</b>在有真实方言的窗口场景，测 <b>关键字段准确率</b>（人名 / 金额 / 地址 / 用药，与人工核对的标准答案比对）与 <b>单字段纠错耗时</b>（从字段卡渲染到点击确认）。对照量为 ASR 原始关键字段准确率与全句准确率基线。产品不优化全句准确率，只把关键字段拉到可用；术语表规模是本线最重要的成本变量。</p>
+    <p><b>B 线 · 最小验证：</b>测 <b>告警→处置闭环时长</b>（模拟时钟下 closedAt − createdAt 均值）与 <b>漏处置率</b>（超时未闭环告警 / 总告警）相对历史基线的变化；辅助观测 SLA 达标率、自动升级次数、交接班未闭环带入数。留痕时间轴用于审计责任链。</p>
+    <p><b>最大风险：</b>方言适配数据获取与隐私合规成本高；照护场景责任重、容错低，工具不得替代临床判断，只做流程接入与留痕。</p>
+    <p><b>不成立条件：</b>① 头部语音厂商把小方言作为标配能力免费提供，A 线失去立题空间；② 机构无意愿改变交接流程，B 线的闭环指标无法改善。原型中以「基线 vs 实测」双条对照直观暴露这两点是否被证伪。</p>
+    <p><b>运行说明：</b>单文件、零依赖、零构建，浏览器直接打开即可；数据存于 localStorage，可随时「重置演示数据」或「导出 JSON」。所有 ASR 输出、老人信息、告警均为模拟数据，不含任何真实个人信息。</p>
+  </div>
+</details>
+</main>
+<div class="foot">
+  <div class="row"><button class="btn sm" data-action="reset">重置演示数据</button><button class="btn sm" data-action="export">导出全部验证数据 JSON</button>
+  <span>屏外 · 机会9 双线 MVP 原型　|　A：基层政务 / 医疗窗口方言记录　|　B：小型养老机构交接班　|　模拟数据，仅用于流程验证</span></div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 通用 ================= */
+var LS='pingwai_mvp_v1';
+var S={aSample:0,aStarted:false,aFields:{},aTermOpen:false,terms:[],rounds:[],alerts:[],tasks:[],logs:[],hos:[],clock:480,shift:1,seed:0};
+var fieldStartAt=Date.now(); /* 纠错耗时起算点：转写完成 / 样本切换时刻 */
+var TYPES={name:'人名',amount:'金额',addr:'地址',med:'用药'};
+var DEFAULT_TERMS=[
+ {id:'t1',type:'name',std:'陈美玲',aliases:['tin bi leng','阿玲','陈美玲']},
+ {id:'t2',type:'amount',std:'380元',aliases:['三百八','三八零','380']},
+ {id:'t3',type:'addr',std:'思明区厦港街道',aliases:['思明区下港街道','厦港街道','下港']},
+ {id:'t4',type:'med',std:'二甲双胍 0.5g',aliases:['麦特福明','metformin','Metformin','双胍']},
+ {id:'t5',type:'name',std:'李秀兰',aliases:['李绣兰','li xiu lan','阿兰']},
+ {id:'t6',type:'amount',std:'520元',aliases:['五百二','五佰二','520']},
+ {id:'t7',type:'addr',std:'潮安区庵埠镇',aliases:['潮安区安埠镇','庵埠','安埠']},
+ {id:'t8',type:'med',std:'阿司匹林 100mg',aliases:['阿斯匹灵','aspirin','Aspirin','阿司匹灵']},
+ {id:'t9',type:'name',std:'林志明 (Mr. Lin)',aliases:['蜜斯特林','Mr. Lin','林先生','Mr Lin']},
+ {id:'t10',type:'amount',std:'680元',aliases:['六百八','680','陆佰捌']},
+ {id:'t11',type:'addr',std:'湖里区禾山街道',aliases:['湖里区和山街道','禾山街道','和山']},
+ {id:'t12',type:'med',std:'阿托伐他汀 20mg',aliases:['阿托伐他丁','atorvastatin','Atorvastatin','他汀']},
+ {id:'t13',type:'name',std:'王建国',aliases:['王建国','wang jian guo']},
+ {id:'t14',type:'amount',std:'1200元',aliases:['一千二','1200']},
+ {id:'t15',type:'addr',std:'鼓楼区南街街道',aliases:['鼓楼区南街','南街街道']},
+ {id:'t16',type:'med',std:'氨氯地平 5mg',aliases:['amlodipine','氨氯地平','安绿地平']},
+ {id:'t17',type:'name',std:'韦桂花',aliases:['韦桂花','vei guei hua','阿桂']},
+ {id:'t18',type:'amount',std:'240元',aliases:['二百四','两百四','240']},
+ {id:'t19',type:'addr',std:'武鸣区城厢镇',aliases:['武鸣区城厢','城厢镇']},
+ {id:'t20',type:'med',std:'格列美脲 2mg',aliases:['格列美尿','glimepiride','格列美脲']}
+];
+var SAMPLES=[
+ {id:'s1',tag:'闽南语',scene:'厦门 · 社区卫生服务中心 / 医保补缴登记',baseline:78,
+  sw:'检测到 3 次语种切换：闽南语 → 普通话 → EN 药名（2 处串台）',swCount:2,
+  asrText:'阮阿母姓 tin bi leng，今仔日欲缴 三八零，住伫 思明区下港街道，医生开 麦特福明 0.5g 一日两摆。',
+  segs:[{l:'闽南语',t:'阮阿母姓 tin bi leng，今仔日欲缴 三八零，'},{l:'闽南语',t:'住伫 思明区下港街道，'},{l:'普通话',t:'医生开 '},{l:'EN 串台',t:'麦特福明 0.5g',bad:true},{l:'普通话',t:' 一日两摆。',bad:true}],
+  truth:{name:'陈美玲',amount:'380元',addr:'思明区厦港街道',med:'二甲双胍 0.5g'},
+  asr:{name:'tin bi leng',amount:'三八零',addr:'思明区下港街道',med:'麦特福明 0.5g'},
+  conf:{name:.41,amount:.86,addr:.62,med:.33}},
+ {id:'s2',tag:'潮汕话',scene:'潮州 · 政务服务窗口 / 补助申领',baseline:77,
+  sw:'检测到 2 次语种切换：潮汕话 → 普通话（1 处串台）',swCount:1,
+  asrText:'我欲办补助，李绣兰，五佰二，潮安区安埠镇，长期食 阿斯匹灵 100mg，毋是 阿司匹灵。',
+  segs:[{l:'潮汕话',t:'我欲办补助，李绣兰，五佰二，潮安区安埠镇，'},{l:'普通话',t:'长期食 '},{l:'EN 串台',t:'阿斯匹灵 100mg',bad:true},{l:'潮汕话',t:'，毋是 阿司匹灵。'}],
+  truth:{name:'李秀兰',amount:'520元',addr:'潮安区庵埠镇',med:'阿司匹林 100mg'},
+  asr:{name:'李绣兰',amount:'五佰二',addr:'潮安区安埠镇',med:'阿斯匹灵 100mg'},
+  conf:{name:.48,amount:.81,addr:.55,med:.37}},
+ {id:'s3',tag:'中英混杂',scene:'厦门 · 涉外社区卫生站 / 费用补登',baseline:86,
+  sw:'检测到 5 次语种切换：普通话 → English → 闽南语（3 处串台，平均下降 8–12 个百分点）',swCount:3,
+  asrText:'帮 蜜斯特林 补登 680 元，地址 湖里区和山街道，用药 阿托伐他丁 20mg，伊讲 English 会较清楚。',
+  segs:[{l:'普通话',t:'帮 '},{l:'EN 串台',t:'蜜斯特林',bad:true},{l:'普通话',t:' 补登 680 元，地址 湖里区和山街道，用药 '},{l:'EN 串台',t:'阿托伐他丁 20mg',bad:true},{l:'普通话',t:'，伊讲 '},{l:'EN',t:'English ',},{l:'闽南语 串台',t:'会较清楚。',bad:true}],
+  truth:{name:'林志明 (Mr. Lin)',amount:'680元',addr:'湖里区禾山街道',med:'阿托伐他汀 20mg'},
+  asr:{name:'蜜斯特林',amount:'680元',addr:'湖里区和山街道',med:'阿托伐他丁 20mg'},
+  conf:{name:.36,amount:.94,addr:.58,med:.29}},
+ {id:'s4',tag:'普通话对照',scene:'福州 · 医保窗口 / 普通话基线对照',baseline:98,
+  sw:'无语种切换',swCount:0,
+  asrText:'王建国，补缴 1200 元，住址 鼓楼区南街街道，长期用药 氨氯地平 5mg。',
+  segs:[{l:'普通话',t:'王建国，补缴 1200 元，住址 鼓楼区南街街道，长期用药 氨氯地平 5mg。'}],
+  truth:{name:'王建国',amount:'1200元',addr:'鼓楼区南街街道',med:'氨氯地平 5mg'},
+  asr:{name:'王建国',amount:'1200元',addr:'鼓楼区南街街道',med:'氨氯地平 5mg'},
+  conf:{name:.97,amount:.99,addr:.96,med:.95}},
+ {id:'s5',tag:'壮语混杂',scene:'南宁 · 乡镇便民窗口 / 低资源语言',baseline:41,
+  sw:'低资源语言近乎不可用：全句多次无法解码（4 处串台）',swCount:4,
+  asrText:'[无法解码] 韦桂花 [无法解码] 两百四 [无法解码] 武鸣区城厢 [无法解码] 格列美尿 2mg [无法解码]',
+  segs:[{l:'壮语 未解码',t:'[无法解码] ',bad:true},{l:'普通话',t:'韦桂花 '},{l:'壮语 未解码',t:'[无法解码] 两百四 ',bad:true},{l:'普通话',t:'武鸣区城厢 '},{l:'壮语 未解码',t:'[无法解码] ',bad:true},{l:'EN 串台',t:'格列美尿 2mg',bad:true},{l:'壮语 未解码',t:'[无法解码]',bad:true}],
+  truth:{name:'韦桂花',amount:'240元',addr:'武鸣区城厢镇',med:'格列美脲 2mg'},
+  asr:{name:'韦桂花',amount:'两百四',addr:'武鸣区城厢',med:'格列美尿 2mg'},
+  conf:{name:.52,amount:.71,addr:.44,med:.26}}
+];
+/* ================= B 线静态数据 ================= */
+var STAFF=['护工 · 张桂芳','护工 · 刘小梅','护士 · 陈静','护士长 · 周敏','院长 · 赵立新','护理员 · 何秀英'];
+var RULES={
+ fall:{label:'疑似跌倒',sla:5,owner:'护工 · 张桂芳',co:'护士 · 陈静',esc:'护士长 · 周敏',actions:['5 分钟内到场确认姿态与意识状态','测量生命体征并记录数值','填写《异常事件记录单》','通知护士长与家属并留通话记录']},
+ wet:{label:'尿垫湿度超阈',sla:15,owner:'护工 · 刘小梅',co:'—',esc:'护士长 · 周敏',actions:['更换尿垫与污染床品','检查骶尾部皮肤有无发红','记录皮肤状态与下次更换时间']},
+ offbed:{label:'离床超时',sla:3,owner:'护工 · 张桂芳',co:'—',esc:'护士长 · 周敏',actions:['3 分钟内到走廊/公共区查看','确认老人位置并陪回床位','记录离床原因与时段']},
+ hr:{label:'心率异常',sla:5,owner:'护士 · 陈静',co:'院长 · 赵立新',esc:'院长 · 赵立新',actions:['5 分钟内复测心率与血压','调阅近 24h 生命体征趋势','电话报告值班医生并记录医嘱']},
+ wander:{label:'夜间徘徊',sla:20,owner:'护理员 · 何秀英',co:'—',esc:'护士长 · 周敏',actions:['确认老人情绪与定向力','调整夜间照明与床边防护','在巡房记录中补记两次时间点']},
+ contact:{label:'家属问询',sla:30,owner:'护士 · 陈静',co:'—',esc:'护士长 · 周敏',actions:['调取当日事件留痕记录','回电家属说明处置结论','记录回电时间与沟通要点']},
+ wet2:{label:'尿垫湿度复告警',sla:15,owner:'护工 · 刘小梅',co:'—',esc:'护士长 · 周敏',actions:['再次更换并核查翻身计划','评估是否需要增加巡视频次']},
+ fall2:{label:'跌倒后复检',sla:5,owner:'护工 · 张桂芳',co:'护士 · 陈静',esc:'护士长 · 周敏',actions:['按交接事项复测步态与意识','核对上一班《异常事件记录单》','向接班护士口头+书面双交班']}
+};
+var ALERT_SEEDS=[
+ {bed:'A-07',elder:'林阿婆 82岁',source:'毫米波跌倒检测',type:'fall',level:'高',desc:'02:14 检测到疑似跌倒，姿态持续 90s 未起身'},
+ {bed:'B-12',elder:'陈伯 78岁',source:'智能尿垫',type:'wet',level:'中',desc:'湿度超阈值 45 分钟未更换'},
+ {bed:'A-03',elder:'黄阿姨 75岁',source:'离床感应',type:'offbed',level:'中',desc:'离床 22 分钟未归，属夜间时段'},
+ {bed:'C-05',elder:'吴伯 86岁',source:'心率带',type:'hr',level:'高',desc:'静息心率 118 bpm 持续 10 分钟'},
+ {bed:'B-08',elder:'李奶奶 89岁',source:'巡房记录',type:'wander',level:'低',desc:'夜间走廊徘徊 2 次，定向力可疑'},
+ {bed:'A-07',elder:'林阿婆 82岁',source:'家属来电',type:'contact',level:'低',desc:'家属询问昨日跌倒检查结果'},
+ {bed:'B-12',elder:'陈伯 78岁',source:'智能尿垫',type:'wet2',level:'中',desc:'同一床位 2 小时内二次湿度告警'},
+ {bed:'A-07',elder:'林阿婆 82岁',source:'交接事项复检',type:'fall2',level:'高',desc:'上一班带入：跌倒后 6 小时步态复检'}
+];
+var BASE={dur:42,miss:23,sla:61,esc:0};
+/* ================= 工具函数 ================= */
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+function $(id){return document.getElementById(id)}
+function fmtClock(m){m=Math.floor(m);var h=Math.floor(m/60)%24,mi=m%60;return (h<10?'0':'')+h+':'+(mi<10?'0':'')+mi}
+function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._tm);t._tm=setTimeout(function(){t.classList.remove('on')},2200)}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function load(){try{var d=JSON.parse(localStorage.getItem(LS));if(d&&d.terms){S=Object.assign(S,d);}}catch(e){}if(!S.terms.length)S.terms=JSON.parse(JSON.stringify(DEFAULT_TERMS))}
+function clone(o){return JSON.parse(JSON.stringify(o))}
+/* ================= A 线逻辑 ================= */
+function recommend(type,asrVal,asrText){
+ var cands=S.terms.filter(function(t){return t.type===type});
+ var hit=null;
+ for(var i=0;i<cands.length;i++){
+  var t=cands[i];
+  for(var j=0;j<t.aliases.length;j++){
+   var a=t.aliases[j];if(!a.trim())continue;
+   if(asrVal.toLowerCase().indexOf(a.toLowerCase())>=0||asrText.toLowerCase().indexOf(a.toLowerCase())>=0){hit={term:t,alias:a};break}
+  }
+  if(hit)break;
+ }
+ return hit;
+}
+function renderSamples(){
+ $('sampleList').innerHTML=SAMPLES.map(function(s,i){return '<div class="sample-item '+(i===S.aSample?'on':'')+'" data-action="a-pick" data-i="'+i+'">'+
+  '<div class="t"><span class="tag '+(s.tag==='普通话对照'?'t-green':s.baseline<60?'t-red':'t-orange')+'">'+esc(s.tag)+'</span><span>全句基线 '+s.baseline+'%</span></div>'+
+  '<div class="s">'+esc(s.scene)+'</div></div>'}).join('');
+ $('aSampleCount').textContent=SAMPLES.length+' 条样本';
+}
+function renderTerms(){
+ $('termList').innerHTML=S.terms.map(function(t){return '<div class="term"><div class="h"><span class="tag t-blue">'+TYPES[t.type]+'</span><span class="std">'+esc(t.std)+'</span>'+
+  '<button class="btn gh sm" style="margin-left:auto" data-action="a-del-term" data-id="'+esc(t.id)+'">删除</button></div>'+
+  '<div class="al">别名：'+esc(t.aliases.join(' · '))+'</div></div>'}).join('');
+ $('termForm').style.display=S.aTermOpen?'block':'none';
+}
+function renderFields(){
+ var s=SAMPLES[S.aSample],keys=['name','amount','addr','med'];
+ $('fieldList').innerHTML=keys.map(function(k){
+  var rec=recommend(k,s.asr[k],s.asrText),st=S.aFields[k]||{},c=s.conf[k];
+  var color=c<.5?'var(--danger)':c<.8?'var(--warn)':'var(--ok)';
+  var cls=st.status==='done'?'done':st.status==='skip'?'skip':'';
+  var html='<div class="fcard '+cls+'" data-k="'+k+'"><div class="top"><span class="tag t-gray">'+TYPES[k]+'</span><b>'+esc(k.toUpperCase())+'</b>'+
+   '<span class="hint" style="margin-left:auto">置信度 '+(c*100).toFixed(0)+'%</span></div>'+
+   '<div class="conf"><i style="width:'+(c*100)+'%;background:'+color+'"></i></div>'+
+   '<div class="cmp"><div><span class="lab">ASR 疑似值</span><span class="val">'+esc(s.asr[k])+'</span></div>'+
+   '<div><span class="lab">术语表约束推荐</span><span class="val" style="color:'+(rec?'var(--ok)':'var(--ink3)')+'">'+(rec?esc(rec.term.std)+(rec.alias?' <span class="hint">← '+esc(rec.alias)+'</span>':''):'未命中，需人工录入')+'</span></div></div>';
+  if(st.status){
+   html+='<div class="row" style="font-size:12px"><span class="tag '+(st.status==='done'&&st.value===s.truth[k]?'t-green':st.status==='skip'?'t-orange':'t-red')+'">'+
+    (st.status==='skip'?'已标记不可用':(st.value===s.truth[k]?'✓ 已确认正确':'✗ 已确认但与标准答案不符'))+'</span><span>最终值：'+esc(st.value||'—')+'</span><span class="hint">耗时 '+st.sec+'s</span></div>';
+  }else{
+   html+='<div class="row"><input type="text" class="grow" data-input="'+k+'" value="'+esc(rec?rec.term.std:s.asr[k])+'" placeholder="输入标准值">'+
+    '<button class="btn acc sm" data-action="a-confirm" data-k="'+k+'">确认</button>'+
+    '<button class="btn sm" data-action="a-skip" data-k="'+k+'">标记不可用</button></div>';
+  }
+  return html+'</div>'}).join('');
+ var done=keys.filter(function(k){return S.aFields[k]}).length;
+ $('aProgress').textContent=done+' / 4 已处理';
+ renderACompare(keys);
+}
+function renderACompare(keys){
+ var s=SAMPLES[S.aSample];
+ var raw=keys.filter(function(k){return s.asr[k]===s.truth[k]}).length/4;
+ var fin=keys.filter(function(k){var st=S.aFields[k];return st&&st.status==='done'&&st.value===s.truth[k]}).length/4;
+ var rawHit=keys.filter(function(k){return recommend(k,s.asr[k],s.asrText)}).length;
+ var secs=keys.map(function(k){return S.aFields[k]?+S.aFields[k].sec:null}).filter(function(x){return x!=null});
+ $('aRawAcc').textContent=(raw*100).toFixed(0)+'%';
+ $('aFinAcc').textContent=(fin*100).toFixed(0)+'%';
+ $('aBaseline').textContent='全句准确率基线 '+s.baseline+'%（'+s.tag+'）';
+ $('aSwitch').textContent=s.sw;
+ $('aTime').textContent=secs.length?(secs.reduce(function(a,b){return a+b},0)/secs.length).toFixed(1):'—';
+ $('aHit').textContent=rawHit;
+ $('aSw').textContent=s.swCount;
+ $('aBigCmp').innerHTML='<div class="b" style="height:'+Math.max(4,s.baseline*.72)+'px;background:#c6d5e3"><span>'+s.baseline+'% 全句</span></div>'+
+  '<div class="b" style="height:'+Math.max(4,raw*100*.72)+'px;background:#e8a86b"><span>'+(raw*100).toFixed(0)+'% 原始字段</span></div>'+
+  '<div class="b" style="height:'+Math.max(4,fin*100*.72)+'px;background:var(--accent)"><span>'+(fin*100).toFixed(0)+'% 约束后字段</span></div>';
+}
+function renderRounds(){
+ $('roundList').innerHTML=S.rounds.length?'<table><thead><tr><th>样本</th><th>全句</th><th>原始字段</th><th>约束后</th><th>平均耗时</th></tr></thead><tbody>'+
+  S.rounds.slice().reverse().map(function(r){return '<tr><td>'+esc(r.tag)+'</td><td>'+r.baseline+'%</td><td>'+r.raw+'%</td><td style="color:var(--ok);font-weight:650">'+r.fin+'%</td><td>'+r.sec+'s</td></tr>'}).join('')+'</tbody></table>':'<div class="empty">暂无验证轮次。完成 4 个字段确认后点击「保存本轮验证结果」。</div>';
+}
+function renderAsr(){
+ var s=SAMPLES[S.aSample];
+ if(!S.aStarted){$('asrBox').innerHTML='<span class="hint" style="color:#7d9aa8">点击「开始转写」回放模拟 ASR 结果…</span>';return}
+ $('asrBox').innerHTML=s.segs.map(function(g){return '<span class="seg '+(g.bad?'bad':'')+'"><span class="lang">'+esc(g.l)+'</span>'+esc(g.t)+'</span>'}).join('');
+ $('aBaseline').textContent='全句准确率基线 '+s.baseline+'%（'+s.tag+'）';
+ $('aSwitch').textContent=s.sw;
+}
+function transcribe(){
+ var s=SAMPLES[S.aSample];S.aStarted=true;save();
+ $('asrBox').innerHTML='<span class="cur">▌ 转写中…</span>';
+ var i=0,box=$('asrBox');
+ var tm=setInterval(function(){
+  if(i>=s.segs.length){clearInterval(tm);renderAsr();fieldStartAt=Date.now();toast('转写完成：检测到 '+s.swCount+' 处语种串台，已生成关键字段确认卡');return}
+  var g=s.segs[i];
+  box.innerHTML=s.segs.slice(0,i+1).map(function(x){return '<span class="seg '+(x.bad?'bad':'')+'"><span class="lang">'+esc(x.l)+'</span>'+esc(x.t)+'</span>'}).join('')+'<span class="cur">▌</span>';
+  box.scrollTop=box.scrollHeight;i++;
+ },340);
+}
+function renderA(){renderSamples();renderTerms();renderFields();renderRounds();renderAsr()}
+/* ================= B 线逻辑 ================= */
+function addLog(who,text){S.logs.push({t:fmtClock(S.clock),who:who,text:text});if(S.logs.length>120)S.logs.shift()}
+function tick(n){S.clock+=(n==null?1:n);checkEscalation();$('clockTag').textContent='模拟时钟 '+fmtClock(S.clock)+' · '+(S.shift%2===1?'白班':'夜班')}
+function checkEscalation(){
+ var changed=false;
+ S.alerts.forEach(function(a){
+  if(a.status==='closed')return;
+  var r=RULES[a.type];
+  if(S.clock-a.createdAt>r.sla&&!a.escalated){
+   a.escalated=true;changed=true;
+   addLog('系统 · escalation','【'+a.id+'】超出 SLA '+r.sla+' 分钟未闭环，已自动升级给 '+r.esc+'，并写入交接单');
+  }
+ });
+ if(changed){save();renderB()}
+}
+function inject(){
+ if(S.seed>=ALERT_SEEDS.length){toast('模拟告警池已全部注入');return}
+ var d=ALERT_SEEDS[S.seed++],r=RULES[d.type];tick(1);
+ var a={id:'AL-'+(S.seed<10?'0':'')+S.seed,bed:d.bed,elder:d.elder,source:d.source,type:d.type,level:d.level,desc:d.desc,
+        createdAt:S.clock,status:'pending',escalated:false,taskId:null,closedAt:null};
+ S.alerts.push(a);
+ addLog(a.source,'告警【'+a.id+'】'+d.bed+' '+d.elder+'：'+r.label+'（'+d.level+'风险，SLA '+r.sla+' 分钟）');
+ save();renderB();toast('新告警 '+a.id+'：'+r.label+'，待生成处置任务');
+}
+function makeTask(id){
+ var a=S.alerts.filter(function(x){return x.id===id})[0];if(!a||a.taskId)return;
+ var r=RULES[a.type],tid='TK-'+a.id.slice(3);
+ S.tasks.push({id:tid,alertId:a.id,owner:r.owner,co:r.co,due:a.createdAt+r.sla,acts:r.actions.map(function(x){return{text:x,done:false}}),
+              note:'',status:'open',createdAt:S.clock,hist:[]});
+ a.taskId=tid;a.status='assigned';tick(1);
+ addLog('规则引擎','【'+a.id+'】自动生成交接任务 '+tid+'：'+r.label+' → 负责人 '+r.owner+'，截止 '+fmtClock(a.createdAt+r.sla));
+ save();renderB();toast('已把告警转成「谁在何时该做什么」的交接单');
+}
+function toggleAct(tid,idx){
+ var t=S.tasks.filter(function(x){return x.id===tid})[0];if(!t||t.status==='closed')return;
+ t.acts[idx].done=!t.acts[idx].done;tick(0);
+ if(t.acts[idx].done)addLog(t.owner,'【'+t.id+'】完成动作：'+t.acts[idx].text);
+ if(t.acts.every(function(x){return x.done}))addLog('系统','【'+t.id+'】动作清单已全部勾选，可提交闭环');
+ checkEscalation();save();renderB();
+}
+function closeTask(tid){
+ var t=S.tasks.filter(function(x){return x.id===tid})[0];if(!t||t.status==='closed')return;
+ var undone=t.acts.filter(function(x){return!x.done}).length;
+ if(undone){toast('还有 '+undone+' 项动作未留痕，不能提交闭环');return}
+ var a=S.alerts.filter(function(x){return x.id===t.alertId})[0];
+ tick(1);t.status='closed';a.status='closed';a.closedAt=S.clock;
+ var dur=S.clock-a.createdAt;
+ addLog(t.owner,'【'+t.id+'】提交闭环，耗时 '+dur+' 分钟'+(dur>RULES[a.type].sla?'（超出 SLA，已标记升级）':'（SLA 内）')+(t.note?'；交接备注：'+t.note:''));
+ save();renderB();toast('闭环完成：'+dur+' 分钟，已留痕');
+}
+function escalateManual(id){
+ var a=S.alerts.filter(function(x){return x.id===id})[0];if(!a||a.status==='closed')return;
+ a.escalated=true;tick(1);
+ addLog('人工升级','【'+a.id+'】一键升级给 '+RULES[a.type].esc+'，并同步至交接单');
+ save();renderB();
+}
+function metrics(){
+ var closed=S.alerts.filter(function(a){return a.status==='closed'});
+ var durs=closed.map(function(a){return a.closedAt-a.createdAt});
+ var dur=durs.length?durs.reduce(function(x,y){return x+y},0)/durs.length:0;
+ var overdue=S.alerts.filter(function(a){return a.status!=='closed'&&S.clock-a.createdAt>RULES[a.type].sla}).length;
+ var miss=S.alerts.length?overdue/S.alerts.length*100:0;
+ var sla=closed.length?durs.filter(function(d,i){return d<=RULES[closed[i].type].sla}).length/closed.length*100:0;
+ var esc=S.alerts.filter(function(a){return a.escalated}).length;
+ return {dur:dur,miss:miss,sla:sla,esc:esc,closed:closed.length,total:S.alerts.length,overdue:overdue};
+}
+function renderAlerts(){
+ $('alertList').innerHTML=S.alerts.length?S.alerts.slice().reverse().map(function(a){
+  var r=RULES[a.type],st={pending:'待分派',assigned:'已派单',closed:'已闭环'}[a.status];
+  var stCls={pending:'t-orange',assigned:'t-blue',closed:'t-green'}[a.status];
+  var late=a.status!=='closed'&&S.clock-a.createdAt>r.sla;
+  return '<div class="alert lv-'+a.level+(a.escalated?' esc':'')+'">'+
+   '<div class="h"><b>'+esc(a.id)+' · '+esc(r.label)+'</b><span class="tag t-'+(a.level==='高'?'red':a.level==='中'?'orange':'blue')+'">'+a.level+'风险</span>'+
+   '<span class="tag '+stCls+'">'+st+'</span>'+(a.escalated?'<span class="tag" style="background:#f0e6f7;color:#7d3c98">已升级</span>':'')+'</div>'+
+   '<div class="desc">'+esc(a.desc)+'</div>'+
+   '<div class="meta"><span>🛏 '+esc(a.bed)+' '+esc(a.elder)+'</span><span>📡 '+esc(a.source)+'</span><span>⏱ '+fmtClock(a.createdAt)+' → 截止 '+fmtClock(a.createdAt+r.sla)+'</span>'+
+   (late?'<span style="color:var(--danger);font-weight:600">超时 '+(S.clock-a.createdAt-r.sla)+' 分钟</span>':'')+
+   (a.status==='closed'?'<span style="color:var(--ok)">闭环 '+(a.closedAt-a.createdAt)+' 分钟</span>':'')+'</div>'+
+   '<div class="row" style="margin-top:8px">'+
+   (a.status==='pending'?'<button class="btn pri sm" data-action="b-make" data-id="'+a.id+'">生成处置任务 →</button>':'')+
+   (a.status!=='closed'&&!a.escalated?'<button class="btn warn sm" data-action="b-esc" data-id="'+a.id+'">一键升级</button>':'')+
+   (a.escalated?'<span class="hint">已推送 '+esc(r.esc)+'</span>':'')+'</div></div>'}).join(''):'<div class="empty">告警池为空。点击「注入下一条告警」开始演示（共 '+ALERT_SEEDS.length+' 条模拟信号）。</div>';
+ var m=metrics();$('bPoolStat').textContent='待分派 '+S.alerts.filter(function(a){return a.status==='pending'}).length+' · 超时未闭环 '+m.overdue;
+}
+function renderTasks(){
+ $('taskList').innerHTML=S.tasks.length?S.tasks.slice().reverse().map(function(t){
+  var a=S.alerts.filter(function(x){return x.id===t.alertId})[0],r=RULES[a.type];
+  var doneN=t.acts.filter(function(x){return x.done}).length;
+  return '<div class="task '+(t.status==='closed'?'done':'')+'">'+
+   '<div class="h"><b>'+esc(t.id)+'</b><span class="tag t-gray">'+esc(r.label)+'</span><span class="tag '+(t.status==='closed'?'t-green':'t-blue')+'">'+(t.status==='closed'?'已闭环':'执行中')+'</span>'+
+   '<span class="sla" style="margin-left:auto">SLA '+r.sla+' 分钟 · 截止 '+fmtClock(t.due)+'</span></div>'+
+   '<div class="row" style="font-size:11.5px;color:var(--ink2)"><span>负责人：<b>'+esc(t.owner)+'</b></span><span>协同：'+esc(t.co)+'</span><span>动作 '+doneN+'/'+t.acts.length+'</span></div>'+
+   '<div class="acts">'+t.acts.map(function(act,i){return '<label class="act '+(act.done?'done':'')+'"><input type="checkbox" '+(act.done?'checked':'')+' '+(t.status==='closed'?'disabled':'')+' data-action="b-act" data-id="'+esc(t.id)+'" data-i="'+i+'"><span>'+esc(act.text)+'</span></label>'}).join('')+'</div>'+
+   (t.status!=='closed'?'<div class="row"><input type="text" class="grow" data-note="'+esc(t.id)+'" value="'+esc(t.note)+'" placeholder="交接备注（如：家属已电话告知 08:21）"><button class="btn acc sm" data-action="b-close" data-id="'+esc(t.id)+'">提交闭环并留痕</button></div>':
+    '<div class="hint" style="color:var(--ok)">✓ 已闭环，全部动作与备注写入交接留痕'+(t.note?'：'+esc(t.note):'')+'</div>')+
+   '</div>'}).join(''):'<div class="empty">尚无交接单。告警点「生成处置任务」后，这里会自动出现负责人、截止时间与动作清单。</div>';
+}
+function renderMetrics(){
+ var m=metrics();
+ function block(title,cur,base,unit,better,color){
+  var max=Math.max(cur,base,1)*1.15;
+  return '<div class="m"><div class="l"><span>'+title+'</span><b>'+cur.toFixed(1)+unit+' <span style="color:var(--ok)">'+(m.total?'vs 基线 '+base+unit:'')+'</span></b></div>'+
+   '<div class="dual"><span class="n">基线</span><div class="bar"><i style="width:'+(base/max*100)+'%;background:#c6d5e3"></i></div><span class="n">'+base+unit+'</span></div>'+
+   '<div class="dual"><span class="n" style="color:var(--primary)">本工具</span><div class="bar"><i style="width:'+(cur/max*100)+'%;background:'+color+'"></i></div><span class="n">'+cur.toFixed(1)+unit+'</span></div>'+
+   '<div class="hint">'+(m.total?(better?'✓ 实测优于基线（差值 '+Math.abs(base-cur).toFixed(1)+unit+'）':'⚠ 尚未优于基线，需继续压缩流程或改变交接方式'):'注入告警后开始计量')+'</div></div>';
+ }
+ $('metricBox').innerHTML=
+  '<div class="kpi" style="grid-template-columns:repeat(4,1fr);margin-bottom:14px">'+
+  '<div class="k"><div class="l">告警总数</div><div class="v">'+m.total+'</div><div class="d">条多源信号</div></div>'+
+  '<div class="k"><div class="l">已闭环</div><div class="v" style="color:var(--ok)">'+m.closed+'</div><div class="d">条</div></div>'+
+  '<div class="k"><div class="l">自动升级</div><div class="v" style="color:#8e44ad">'+m.esc+'</div><div class="d">次 escalation</div></div>'+
+  '<div class="k"><div class="l">交接快照</div><div class="v">'+S.hos.length+'</div><div class="d">份</div></div></div>'+
+  block('告警 → 处置闭环时长（越小越好）',m.dur,BASE.dur,' 分钟',m.dur<BASE.dur,'var(--accent)')+
+  block('漏处置率：超时未闭环 / 总告警（越小越好）',m.miss,BASE.miss,'%',m.miss<BASE.miss,'var(--accent)')+
+  block('SLA 达标率（越大越好）',m.sla,BASE.sla,'%',m.sla>BASE.sla,'var(--primary2)');
+ if(m.total){
+  var ok=m.dur<BASE.dur&&m.miss<BASE.miss;
+  $('metricBox').innerHTML+='<div class="notice" style="background:'+(ok?'#eef9f3':'#fff8ec')+';border-color:'+(ok?'#c8e8d8':'#f2ddba')+';color:'+(ok?'#176b4c':'#8a622c')+'">'+
+   (ok?'✓ 闭环时长与漏处置率双双优于基线，流程接入带来的改善已被本轮演示验证。':'当前数据尚未同时优于基线：继续注入告警、勾选动作并推进时钟，观察 escalation 与交接班对闭环的影响。')+'</div>';
+ }
+}
+function renderLog(){
+ $('logList').innerHTML=S.logs.length?S.logs.slice().reverse().map(function(l){return '<div class="li"><span class="tm">'+esc(l.t)+'</span><span class="who">'+esc(l.who)+'</span><span>'+esc(l.text)+'</span></div>'}).join(''):'<div class="empty">暂无留痕。注入第一条告警后，所有动作都会记录「谁在何时做了什么」。</div>';
+}
+function renderHo(){
+ var f=$('hoFrom').value||STAFF[0],t=$('hoTo').value||STAFF[1];
+ $('hoFrom').innerHTML=STAFF.map(function(x){return '<option '+(x===f?'selected':'')+'>'+esc(x)+'</option>'}).join('');
+ $('hoTo').innerHTML=STAFF.map(function(x){return '<option '+(x===t?'selected':'')+'>'+esc(x)+'</option>'}).join('');
+ $('hoList').innerHTML=S.hos.length?S.hos.slice().reverse().map(function(h){return '<div class="handover"><div class="h">'+esc(h.title)+'　<span class="tag t-blue">'+esc(h.t)+'</span></div>'+
+  '<div class="b">交班 '+esc(h.from)+' → 接班 '+esc(h.to)+'；已闭环 '+h.closed+' 项；<b>未闭环 '+h.open+' 项强制带入下一班</b>'+(h.items.length?'：'+esc(h.items.join('、')):'')+'</div></div>'}).join(''):'<div class="empty">尚无交接快照。</div>';
+}
+function handover(){
+ var open=S.alerts.filter(function(a){return a.status!=='closed'});
+ var closed=S.alerts.filter(function(a){return a.status==='closed'}).length;
+ var title='第 '+S.shift+' 班交接快照';
+ S.hos.push({title:title,t:fmtClock(S.clock),from:$('hoFrom').value,to:$('hoTo').value,closed:closed,open:open.length,items:open.map(function(a){return a.id+' '+RULES[a.type].label})});
+ addLog($('hoFrom').value,'执行交接班 → '+$('hoTo').value+'：已闭环 '+closed+' 项，未闭环 '+open.length+' 项强制带入下一班并生成书面快照');
+ S.shift++;S.clock=S.shift%2===1?480:1200;tick(0);
+ save();renderB();toast('交接完成：'+open.length+' 项未闭环事项已带入下一班');
+}
+function renderB(){renderAlerts();renderTasks();renderMetrics();renderLog();renderHo();$('clockTag').textContent='模拟时钟 '+fmtClock(S.clock)+' · '+(S.shift%2===1?'白班':'夜班')}
+/* ================= 事件 ================= */
+document.addEventListener('click',function(e){
+ var el=e.target.closest('[data-action]');if(!el)return;
+ var a=el.getAttribute('data-action'),id=el.getAttribute('data-id'),k=el.getAttribute('data-k');
+ if(a==='a-pick'){
+  S.aSample=+el.getAttribute('data-i');S.aStarted=false;S.aFields={};S.aTermOpen=false;fieldStartAt=Date.now();save();renderA();
+  toast('已切换样本：'+SAMPLES[S.aSample].tag);
+ }else if(a==='a-transcribe'){transcribe()}
+ else if(a==='a-toggle-term'){S.aTermOpen=!S.aTermOpen;renderTerms()}
+ else if(a==='a-add-term'){
+  var std=$('tfStd').value.trim(),als=$('tfAliases').value.split(/[,，]/).map(function(x){return x.trim()}).filter(Boolean);
+  if(!std){toast('请填写标准值');return}
+  S.terms.push({id:'t'+Date.now(),type:$('tfType').value,std:std,aliases:als.length?als:[std]});
+  S.aTermOpen=false;$('tfStd').value='';$('tfAliases').value='';save();renderTerms();renderFields();toast('术语已加入约束表，关键字段推荐已刷新');
+ }else if(a==='a-del-term'){
+  S.terms=S.terms.filter(function(t){return t.id!==id});save();renderTerms();renderFields();toast('已删除术语');
+ }else if(a==='a-confirm'||a==='a-skip'){
+  var inp=document.querySelector('[data-input="'+k+'"]');
+  var sec=Math.max(.4,(Date.now()-fieldStartAt)/1000);
+  S.aFields[k]={status:a==='a-confirm'?'done':'skip',value:a==='a-confirm'?(inp?inp.value.trim():''):'',sec:sec.toFixed(1)};
+  save();renderFields();
+ }else if(a==='a-save'){
+  var s=SAMPLES[S.aSample],keys=['name','amount','addr','med'];
+  var raw=keys.filter(function(x){return s.asr[x]===s.truth[x]}).length/4*100;
+  var fin=keys.filter(function(x){var st=S.aFields[x];return st&&st.status==='done'&&st.value===s.truth[x]}).length/4*100;
+  var secs=keys.map(function(x){return S.aFields[x]?+S.aFields[x].sec:0}).filter(Boolean);
+  S.rounds.push({tag:s.tag,baseline:s.baseline,raw:raw.toFixed(0),fin:fin.toFixed(0),sec:secs.length?(secs.reduce(function(x,y){return x+y},0)/secs.length).toFixed(1):'0',sw:s.swCount,hit:keys.filter(function(x){return recommend(x,s.asr[x],s.asrText)}).length});
+  save();renderRounds();toast('本轮验证结果已保存');
+ }else if(a==='b-inject'){inject()}
+ else if(a==='b-make'){makeTask(id)}
+ else if(a==='b-close'){
+  var t=S.tasks.filter(function(x){return x.id===id})[0];if(t){var ni=document.querySelector('[data-note="'+id+'"]');if(ni)t.note=ni.value.trim()}
+  closeTask(id);
+ }else if(a==='b-esc'){escalateManual(id)}
+ else if(a==='b-advance'){tick(10);save();renderB();toast('模拟时钟推进 10 分钟，已检查超时 escalation')}
+ else if(a==='b-handover'){handover()}
+ else if(a==='reset'){
+  if(!confirm('确认重置全部演示数据？'))return;
+  S={aSample:0,aStarted:false,aFields:{},aTermOpen:false,terms:clone(DEFAULT_TERMS),rounds:[],alerts:[],tasks:[],logs:[],hos:[],clock:480,shift:1,seed:0};
+  save();render();toast('演示数据已重置');
+ }else if(a==='export'){
+  var out={meta:{product:'屏外 · 机会9 双线 MVP',exportedAt:new Date().toISOString(),note:'全部为模拟数据'},
+   A:{terms:S.terms,rounds:S.rounds,current:SAMPLES[S.aSample].tag},B:{clock:fmtClock(S.clock),shift:S.shift,alerts:S.alerts,tasks:S.tasks,logs:S.logs,handovers:S.hos,metrics:metrics()}};
+  var blob=new Blob([JSON.stringify(out,null,2)],{type:'application/json'});
+  var u=URL.createObjectURL(blob),link=document.createElement('a');link.href=u;link.download='屏外_MVP验证数据.json';link.click();URL.revokeObjectURL(u);
+  toast('验证数据已导出');
+ }
+});
+document.addEventListener('change',function(e){
+ var el=e.target;
+ if(el.hasAttribute&&el.hasAttribute('data-action')&&el.getAttribute('data-action')==='b-act'){toggleAct(el.getAttribute('data-id'),+el.getAttribute('data-i'))}
+});
+document.addEventListener('input',function(e){
+ if(e.target.hasAttribute&&e.target.hasAttribute('data-note')){
+  var t=S.tasks.filter(function(x){return x.id===e.target.getAttribute('data-note')})[0];if(t){t.note=e.target.value;save()}
+ }
+});
+$('tabs').addEventListener('click',function(e){
+ var b=e.target.closest('button[data-line]');if(!b)return;
+ var L=b.getAttribute('data-line');
+ Array.prototype.forEach.call($('tabs').children,function(x){x.classList.toggle('on',x===b)});
+ $('lineA').classList.toggle('on',L==='A');$('lineB').classList.toggle('on',L==='B');
+});
+function render(){renderA();renderB()}
+load();fieldStartAt=Date.now();render();
+</script>
+</body>
+</html>
