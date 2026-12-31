@@ -5,6 +5,8 @@
 **在线阅读**：[GitHub](https://github.com/johboby/shuangxian-web-prototype) ｜ [Gitee](https://gitee.com/deepcy/shuangxian-web-prototype) ｜ [GitCode](https://gitcode.com/a313136031/shuangxian-web-prototype)
 **详细文档**：[docs/index.md](docs/index.md)
 
+![GitHub](https://img.shields.io/badge/GitHub-johboby-181717?logo=github) ![Gitee](https://img.shields.io/badge/Gitee-deepcy-C71D23?logo=gitee) ![GitCode](https://img.shields.io/badge/GitCode-a313136031-0096FF) ![License](https://img.shields.io/badge/License-MIT-green)
+
 ## 项目简介
 
 「屏外」双线 MVP 原型：面向弱势场景的非视觉辅助方案，两条产品路线并行的可交互原型，无需安装、浏览器直接体验。
